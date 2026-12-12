@@ -1,6 +1,9 @@
 {
   "domain": "twitch_live",
   "name": "Twitch Live",
+  "categories": [
+    "news_social_media"
+  ],
   "codeowners": [],
   "config_flow": true,
   "dependencies": [],
