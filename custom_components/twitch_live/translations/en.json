@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Twitch Live",
-        "description": "Paste the streamer page URL, e.g. https://www.twitch.tv/name. The Client-ID can stay at its default.",
+        "description": "Paste the streamer page URL. The Client-ID can stay at its default.",
         "data": {
           "url": "URL or login",
           "client_id": "Twitch Client-ID"

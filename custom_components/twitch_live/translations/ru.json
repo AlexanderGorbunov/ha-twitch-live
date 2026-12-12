@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Twitch Live",
-        "description": "Вставьте ссылку на страницу стримера, например https://www.twitch.tv/имя. Client-ID можно оставить по умолчанию.",
+        "description": "Вставьте ссылку на страницу стримера. Client-ID можно оставить по умолчанию.",
         "data": {
           "url": "Ссылка или логин",
           "client_id": "Twitch Client-ID"
