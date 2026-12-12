@@ -1,0 +1,13 @@
+{
+  "domain": "twitch_live",
+  "name": "Twitch Live",
+  "version": "1.0.0",
+  "documentation": "https://github.com/AlexanderGorbunov/ha-twitch-live",
+  "issue_tracker": "https://github.com/AlexanderGorbunov/ha-twitch-live/issues",
+  "codeowners": [],
+  "requirements": [],
+  "dependencies": [],
+  "config_flow": true,
+  "integration_type": "service",
+  "iot_class": "cloud_polling"
+}

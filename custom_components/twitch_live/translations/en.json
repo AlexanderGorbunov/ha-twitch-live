@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Twitch Live",
+        "description": "Paste the streamer page URL, e.g. https://www.twitch.tv/name. The Client-ID can stay at its default.",
+        "data": {
+          "url": "URL or login",
+          "client_id": "Twitch Client-ID"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Could not extract a login from the URL",
+      "not_found": "This channel was not found on Twitch",
+      "cannot_connect": "Could not connect to Twitch"
+    },
+    "abort": {
+      "already_configured": "This streamer is already added"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Twitch Live options",
+        "data": {
+          "scan_interval": "Poll interval, minutes",
+          "client_id": "Twitch Client-ID"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "live": {
+        "name": "Live"
+      }
+    }
+  }
+}

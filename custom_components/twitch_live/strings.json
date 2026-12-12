@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Twitch Live",
+        "description": "Вставьте ссылку на страницу стримера, например https://www.twitch.tv/имя. Client-ID можно оставить по умолчанию.",
+        "data": {
+          "url": "Ссылка или логин",
+          "client_id": "Twitch Client-ID"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Не удалось распознать логин в ссылке",
+      "not_found": "Такой канал не найден на Twitch",
+      "cannot_connect": "Не удалось связаться с Twitch"
+    },
+    "abort": {
+      "already_configured": "Этот стример уже добавлен"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Настройки Twitch Live",
+        "data": {
+          "scan_interval": "Интервал опроса, минут",
+          "client_id": "Twitch Client-ID"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "live": {
+        "name": "Live"
+      }
+    }
+  }
+}
