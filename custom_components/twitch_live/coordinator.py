@@ -30,6 +30,7 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 STORAGE_VERSION = 1
+MAX_GAMES = 20
 
 
 class TwitchLiveCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -53,26 +54,56 @@ class TwitchLiveCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._session = async_get_clientsession(hass)
         self._store: Store = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{self.login}")
         self._history: dict[str, Any] = {}
+        self._was_live = False
 
     async def async_load_history(self) -> None:
-        """Загрузить последние известные title/game (переживают рестарт)."""
+        """Загрузить последние известные данные (переживают рестарт)."""
         data = await self._store.async_load()
         if isinstance(data, dict):
             self._history = data
 
-    def _remember(self, title: str | None, game: str | None) -> None:
+    def _save(self) -> None:
+        self._store.async_delay_save(lambda: self._history, 5)
+
+    def _remember_live(
+        self, stream: dict[str, Any], title: str | None
+    ) -> None:
+        """Обновить историю: список игр текущего стрима, заголовок и т.п."""
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        stream_id = stream.get("id")
+        game = ((stream.get("game") or {}).get("name")) or None
+
         changed = False
+        if stream_id != self._history.get("stream_id"):
+            # Новый стрим — начинаем список игр заново.
+            self._history["stream_id"] = stream_id
+            self._history["games"] = [game] if game else []
+            changed = True
+        elif game and game not in self._history.get("games", []):
+            games = self._history.setdefault("games", [])
+            games.append(game)
+            if len(games) > MAX_GAMES:
+                del games[0 : len(games) - MAX_GAMES]
+            changed = True
+
         if game and game != self._history.get("game"):
             self._history["game"] = game
             changed = True
         if title and title != self._history.get("title"):
             self._history["title"] = title
             changed = True
-        self._history["last_live_at"] = datetime.now(timezone.utc).isoformat(
-            timespec="seconds"
-        )
+        for key, value in (
+            ("started_at", stream.get("createdAt")),
+            ("thumbnail", stream.get("previewImageURL")),
+        ):
+            if value and self._history.get(key) != value:
+                self._history[key] = value
+                changed = True
+
+        self._history["last_live_at"] = now
+        self._was_live = True
         if changed:
-            self._store.async_delay_save(lambda: self._history, 5)
+            self._save()
 
     async def _async_update_data(self) -> dict[str, Any]:
         payload = {"query": STREAM_QUERY, "variables": {"login": self.login}}
@@ -108,21 +139,33 @@ class TwitchLiveCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         live = bool(stream and stream.get("type") == "live")
 
         if live:
-            game = ((stream.get("game") or {}).get("name")) or None
-            self._remember(title, game)
-        else:
-            game = self._history.get("game")
-            if title is None:
-                title = self._history.get("title")
+            self._remember_live(stream, title)
+            return {
+                "live": True,
+                "title": title or self._history.get("title"),
+                "game": ((stream.get("game") or {}).get("name")) or None,
+                "games": list(self._history.get("games", [])),
+                "viewers": stream.get("viewersCount"),
+                "started_at": stream.get("createdAt"),
+                "thumbnail": stream.get("previewImageURL"),
+                "stream_id": stream.get("id"),
+                "last_live_at": self._history.get("last_live_at"),
+                "display_name": user.get("displayName"),
+            }
+
+        if self._was_live:
+            self._was_live = False
+            self._save()
 
         return {
-            "live": live,
-            "title": title,
-            "game": game,
+            "live": False,
+            "title": title or self._history.get("title"),
+            "game": self._history.get("game"),
+            "games": list(self._history.get("games", [])),
+            "viewers": None,
+            "started_at": self._history.get("started_at"),
+            "thumbnail": self._history.get("thumbnail"),
+            "stream_id": self._history.get("stream_id"),
             "last_live_at": self._history.get("last_live_at"),
-            "viewers": stream.get("viewersCount") if live else None,
-            "started_at": stream.get("createdAt") if live else None,
-            "thumbnail": stream.get("previewImageURL") if live else None,
-            "stream_id": stream.get("id") if live else None,
             "display_name": user.get("displayName"),
         }
