@@ -55,24 +55,26 @@ class TwitchLiveBinarySensor(
     @property
     def is_on(self) -> bool:
         """Стрим идёт?"""
-        return self.coordinator.data is not None
+        return bool((self.coordinator.data or {}).get("live"))
 
     @property
     def extra_state_attributes(self) -> dict:
-        """Детали стрима."""
+        """Детали стрима; title и game остаются и в офлайне."""
+        data = self.coordinator.data or {}
         attrs: dict = {
             "login": self._login,
             "url": f"https://www.twitch.tv/{self._login}",
+            "title": data.get("title"),
+            "game": data.get("game"),
+            "last_live_at": data.get("last_live_at"),
         }
-        if data := self.coordinator.data:
+        if data.get("live"):
             attrs.update(
                 {
-                    "title": data.get("title"),
-                    "game": data.get("game"),
                     "viewers": data.get("viewers"),
                     "started_at": data.get("started_at"),
                     "thumbnail": data.get("thumbnail"),
-                    "stream_id": data.get("id"),
+                    "stream_id": data.get("stream_id"),
                 }
             )
         return attrs
