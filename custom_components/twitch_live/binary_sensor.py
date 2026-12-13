@@ -66,12 +66,12 @@ class TwitchLiveBinarySensor(
             "url": f"https://www.twitch.tv/{self._login}",
             "title": data.get("title"),
             "game": data.get("game"),
+            "viewers": data.get("viewers", 0),
             "last_live_at": data.get("last_live_at"),
         }
         if data.get("live"):
             attrs.update(
                 {
-                    "viewers": data.get("viewers"),
                     "started_at": data.get("started_at"),
                     "thumbnail": data.get("thumbnail"),
                     "stream_id": data.get("stream_id"),

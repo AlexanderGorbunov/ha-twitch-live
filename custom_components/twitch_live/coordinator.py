@@ -159,10 +159,11 @@ class TwitchLiveCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         return {
             "live": False,
-            "title": title or self._history.get("title"),
+            # Офлайн: название пустое, зрителей 0.
+            "title": "",
             "game": self._history.get("game"),
             "games": list(self._history.get("games", [])),
-            "viewers": None,
+            "viewers": 0,
             "started_at": self._history.get("started_at"),
             "thumbnail": self._history.get("thumbnail"),
             "stream_id": self._history.get("stream_id"),
